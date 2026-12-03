@@ -1,4 +1,3 @@
-
 name: PianoV1 APK bauen
 
 on:
@@ -37,7 +36,7 @@ jobs:
             exit 1
           fi
 
-          yes | "$SDKMANAGER" --licenses
+          yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Gradle einrichten
