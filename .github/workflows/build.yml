@@ -1,4 +1,6 @@
 
+name: PianoV1 APK bauen
+
 on:
   workflow_dispatch:
   push:
@@ -18,13 +20,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Java einrichten
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Android SDK einrichten
-        uses: android-actions/setup-android@v3
 
       - name: Android SDK Pakete installieren
         run: |
