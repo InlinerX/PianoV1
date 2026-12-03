@@ -84,7 +84,9 @@ jobs:
 
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp "build.gradle (1).kts" app/build.gradle.kts
-
+echo "DisplayMode gefunden:"
+grep -R -n "enum class DisplayMode" app/src/main/java || true
+find app/src/main/java -name "SettingsRepository.kt" -print
       - name: Debug-APK bauen
         run: gradle :app:assembleDebug --stacktrace
 
