@@ -28,14 +28,11 @@ jobs:
         shell: bash
         run: |
           set -e
-
           SDKMANAGER=$(find /usr/local/lib/android/sdk/cmdline-tools -name sdkmanager -type f | head -n 1)
-
           if [ -z "$SDKMANAGER" ]; then
             echo "sdkmanager wurde nicht gefunden."
             exit 1
           fi
-
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0"
 
@@ -84,9 +81,11 @@ jobs:
 
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp "build.gradle (1).kts" app/build.gradle.kts
-echo "DisplayMode gefunden:"
-grep -R -n "enum class DisplayMode" app/src/main/java || true
-find app/src/main/java -name "SettingsRepository.kt" -print
+
+          echo "DisplayMode gefunden:"
+          grep -R -n "enum class DisplayMode" app/src/main/java || true
+          find app/src/main/java -name "SettingsRepository.kt" -print
+
       - name: Debug-APK bauen
         run: gradle :app:assembleDebug --stacktrace
 
