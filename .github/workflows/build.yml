@@ -1,3 +1,4 @@
+
 name: PianoV1 APK bauen
 
 on:
@@ -50,6 +51,7 @@ jobs:
           test -f build.gradle.kts
           test -f "build.gradle (1).kts"
           test -f AndroidManifest.xml
+          test -f SettingsRepository.kt
 
           mkdir -p app/src/main/java
           mkdir -p app/src/test/java
@@ -58,6 +60,7 @@ jobs:
             [ -f "$file" ] || continue
             case "$file" in
               *Test.kt) continue ;;
+              SettingsRepository.kt) continue ;;
             esac
 
             package_name=$(grep -m1 '^package ' "$file" | sed 's/^package //' | tr -d '\r')
@@ -79,11 +82,15 @@ jobs:
             cp "$file" "$target/"
           done
 
+          mkdir -p app/src/main/java/de/pianoflow/data
+          cp SettingsRepository.kt app/src/main/java/de/pianoflow/data/SettingsRepository.kt
+
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp "build.gradle (1).kts" app/build.gradle.kts
 
           echo "DisplayMode gefunden:"
-          grep -R -n "enum class DisplayMode" app/src/main/java || true
+          grep -n "enum class DisplayMode" app/src/main/java/de/pianoflow/data/SettingsRepository.kt
+          echo "SettingsRepository kopiert:"
           find app/src/main/java -name "SettingsRepository.kt" -print
 
       - name: Debug-APK bauen
