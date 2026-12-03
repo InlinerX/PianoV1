@@ -1,4 +1,3 @@
-name: PianoV1 APK bauen
 
 on:
   workflow_dispatch:
@@ -24,16 +23,77 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Android SDK einrichten
+        uses: android-actions/setup-android@v3
+
+      - name: Android SDK Pakete installieren
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
       - name: Gradle einrichten
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.7'
 
-      - name: Android-Projekt bauen
-        run: gradle assembleDebug --stacktrace
+      - name: Android-Projektstruktur erstellen
+        shell: bash
+        run: |
+          set -e
+
+          test -f settings.gradle.kts
+          test -f build.gradle.kts
+          test -f "build.gradle (1).kts"
+          test -f AndroidManifest.xml
+
+          mkdir -p app/src/main/java
+          mkdir -p app/src/test/java
+
+          for file in *.kt; do
+            [ -f "$file" ] || continue
+            case "$file" in
+              *Test.kt) continue ;;
+            esac
+
+            package_name=$(grep -m1 '^package ' "$file" | sed 's/^package //' | tr -d '\r')
+            test -n "$package_name"
+
+            target="app/src/main/java/${package_name//./\/}"
+            mkdir -p "$target"
+            cp "$file" "$target/"
+          done
+
+          for file in *Test.kt; do
+            [ -f "$file" ] || continue
+
+            package_name=$(grep -m1 '^package ' "$file" | sed 's/^package //' | tr -d '\r')
+            test -n "$package_name"
+
+            target="app/src/test/java/${package_name//./\/}"
+            mkdir -p "$target"
+            cp "$file" "$target/"
+          done
+
+          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp "build.gradle (1).kts" app/build.gradle.kts
+
+      - name: Debug-APK bauen
+        run: gradle :app:assembleDebug --stacktrace
 
       - name: APK hochladen
         uses: actions/upload-artifact@v4
         with:
           name: PianoV1-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      - name: Unit-Tests
+        continue-on-error: true
+        run: gradle :app:testDebugUnitTest --stacktrace
+
+      - name: Testbericht hochladen
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Testbericht
+          path: app/build/reports/tests/
+          if-no-files-found: ignore
