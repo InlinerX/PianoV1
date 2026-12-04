@@ -1,5 +1,5 @@
 package de.pianoflow.ui.song
-
+import de.pianoflow.data.DisplayMode
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
